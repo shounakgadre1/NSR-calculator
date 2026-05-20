@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>True NSR Impact Calculator — JSW Steel × Bain & Company</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #C8102E;
+    --red-light: #fdf0f2;
+    --red-mid: #f5c6ce;
+    --black: #1a1a1a;
+    --grey-900: #2c2c2c;
+    --grey-700: #4a4a4a;
+    --grey-500: #7a7a7a;
+    --grey-300: #c8c8c8;
+    --grey-100: #f4f4f4;
+    --grey-50: #fafafa;
+    --white: #ffffff;
+    --green: #0f6e56;
+    --green-light: #e1f5ee;
+    --orange: #d85a30;
+    --orange-light: #faece7;
+    --blue: #185fa5;
+    --blue-light: #e6f1fb;
+    --gold: #b8922a;
+    --border: #e8e8e8;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.10);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #f7f5f2;
+    color: var(--black);
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  .site-header {
+    background: var(--black);
+    padding: 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 3px solid var(--red);
+  }
+  .header-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+  }
+  .header-left { display: flex; align-items: center; gap: 16px; }
+  .bain-mark {
+    font-family: 'Playfair Display', serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--white);
+    letter-spacing: 0.02em;
+  }
+  .header-sep { width: 1px; height: 20px; background: #444; }
+  .header-title {
+    font-size: 12px;
+    color: #aaa;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .header-badge {
+    font-size: 11px;
+    background: var(--red);
+    color: var(--white);
+    padding: 3px 10px;
+    border-radius: 2px;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+  }
+
+  /* ── LAYOUT ── */
+  .page-wrap {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2.5rem 2rem 4rem;
+  }
+
+  /* ── COVER NOTE ── */
+  .cover {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--red);
+    border-radius: 4px;
+    padding: 2.5rem;
+    margin-bottom: 2rem;
+    box-shadow: var(--shadow);
+  }
+  .cover-eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 10px;
+  }
+  .cover h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--black);
+    line-height: 1.25;
+    margin-bottom: 6px;
+  }
+  .cover-sub {
+    font-size: 13px;
+    color: var(--grey-500);
+    margin-bottom: 2rem;
+    font-weight: 400;
+  }
+  .cover-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+  }
+  @media(max-width:700px){ .cover-body{ grid-template-columns:1fr; } }
+  .cover-section h3 {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--grey-700);
+    margin-bottom: 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+  .cover-section p {
+    font-size: 13px;
+    color: var(--grey-700);
+    line-height: 1.7;
+    margin-bottom: 8px;
+  }
+  .cover-formula {
+    background: var(--grey-50);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--red);
+    border-radius: 2px;
+    padding: 14px 16px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    line-height: 2;
+    color: var(--grey-700);
+    margin-top: 12px;
+  }
+  .f-add { color: var(--green); font-weight: 500; }
+  .f-sub { color: var(--orange); font-weight: 500; }
+  .f-strong { color: var(--black); font-weight: 600; }
+  .adj-legend {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .adj-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--grey-700);
+  }
+  .adj-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-top: 4px;
+    flex-shrink: 0;
+  }
+  .dot-green { background: var(--green); }
+  .dot-orange { background: var(--orange); }
+  .dot-blue { background: var(--blue); }
+
+  /* ── SUMMARY CARDS ── */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    margin-bottom: 1.5rem;
+  }
+  @media(max-width:800px){ .summary-grid{ grid-template-columns: repeat(3,1fr); } }
+  .s-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 14px 16px;
+    box-shadow: var(--shadow);
+  }
+  .s-card-label {
+    font-size: 11px;
+    color: var(--grey-500);
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    margin-bottom: 4px;
+    line-height: 1.3;
+  }
+  .s-card-value {
+    font-family: 'DM Mono', monospace;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--black);
+  }
+  .s-card-sub { font-size: 10px; color: var(--grey-500); margin-top: 3px; }
+  .s-card.positive .s-card-value { color: var(--green); }
+  .s-card.negative .s-card-value { color: var(--red); }
+
+  /* ── SECTION CARDS ── */
+  .tool-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    box-shadow: var(--shadow);
+  }
+  .tool-card.plan-card { border-top: 3px solid var(--blue); }
+  .tool-card.sub-card { border-top: 3px solid var(--orange); }
+  .tool-card.add-card { border-top: 3px solid var(--green); }
+  .tool-card.freight-card { border-top: 3px solid var(--gold); }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .card-title-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .card-eyebrow {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--grey-500);
+  }
+  .card-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--black);
+  }
+
+  /* badges */
+  .badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 2px;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+  }
+  .badge-add { background: var(--green-light); color: var(--green); }
+  .badge-sub { background: var(--orange-light); color: var(--orange); }
+  .badge-plan { background: var(--blue-light); color: var(--blue); }
+  .badge-actual { background: var(--grey-100); color: var(--grey-700); }
+
+  /* param rows */
+  .param-row {
+    display: grid;
+    grid-template-columns: 1fr 140px 90px;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--grey-100);
+  }
+  .param-row:last-of-type { border-bottom: none; }
+  .p-label { font-size: 13px; color: var(--grey-700); font-weight: 500; }
+  .p-label span { display: block; font-size: 11px; color: var(--grey-500); font-weight: 400; margin-top: 2px; line-height: 1.4; }
+  .p-value {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--black);
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  input[type=range] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 4px;
+    background: var(--grey-200, #ddd);
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px;
+    height: 14px;
+    background: var(--red);
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid var(--white);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+  }
+  input[type=range]:disabled { opacity: 0.3; cursor: not-allowed; }
+  input[type=range]:disabled::-webkit-slider-thumb { background: var(--grey-300); }
+
+  .logic-note {
+    font-size: 11px;
+    color: var(--grey-500);
+    background: var(--grey-50);
+    border-left: 2px solid var(--grey-300);
+    padding: 8px 12px;
+    margin-top: 12px;
+    border-radius: 0 2px 2px 0;
+    line-height: 1.6;
+  }
+
+  /* toggle */
+  .toggle-wrap { display: flex; align-items: center; gap: 10px; }
+  .toggle-track {
+    position: relative; width: 44px; height: 22px;
+    background: var(--grey-300); border-radius: 11px;
+    cursor: pointer; flex-shrink: 0; transition: background .2s;
+    border: 1px solid var(--grey-300);
+  }
+  .toggle-track.on { background: var(--blue); border-color: var(--blue); }
+  .toggle-thumb {
+    position: absolute; top: 2px; left: 2px;
+    width: 16px; height: 16px;
+    background: var(--white); border-radius: 50%;
+    transition: left .2s; box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  }
+  .toggle-track.on .toggle-thumb { left: 24px; }
+  .toggle-label { font-size: 12px; color: var(--grey-700); }
+
+  /* scenario compare */
+  .scenario-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .sc-card {
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 12px 14px;
+    background: var(--grey-50);
+  }
+  .sc-card.active-scenario {
+    border-color: var(--blue);
+    background: var(--blue-light);
+  }
+  .sc-title { font-size: 11px; font-weight: 600; color: var(--grey-500); margin-bottom: 4px; letter-spacing: 0.03em; }
+  .sc-value { font-family: 'DM Mono', monospace; font-size: 17px; font-weight: 500; }
+  .sc-sub { font-size: 10px; color: var(--grey-500); margin-top: 3px; }
+
+  /* freight derived */
+  .freight-derived {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 8px;
+    margin-top: 12px;
+    padding: 12px;
+    background: var(--grey-50);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+  }
+  .fd-item { font-size: 11px; color: var(--grey-500); }
+  .fd-val { font-family: 'DM Mono', monospace; font-size: 14px; font-weight: 500; color: var(--black); margin-top: 2px; }
+
+  /* waterfall */
+  .waterfall-section {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    box-shadow: var(--shadow);
+  }
+  .wf-row {
+    display: grid;
+    grid-template-columns: 240px 1fr 110px;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .wf-label { font-size: 12px; color: var(--grey-700); text-align: right; padding-right: 10px; line-height: 1.3; }
+  .wf-label.bold { font-weight: 600; color: var(--black); }
+  .wf-sub-label { font-size: 10px; color: var(--grey-500); display: block; margin-top: 1px; }
+  .wf-bar-area { position: relative; height: 20px; }
+  .wf-bar { position: absolute; height: 100%; border-radius: 2px; transition: all .3s; }
+  .wf-val { font-family: 'DM Mono', monospace; font-size: 12px; font-weight: 500; text-align: right; white-space: nowrap; }
+  .wf-divider { border: none; border-top: 1px dashed var(--grey-300); margin: 10px 0; }
+
+  /* revenue section */
+  .rev-grid {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 10px;
+  }
+  @media(max-width:600px){ .rev-grid{ grid-template-columns:1fr; } }
+  .rev-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 14px 16px;
+    box-shadow: var(--shadow);
+  }
+  .rev-label { font-size: 11px; color: var(--grey-500); font-weight: 500; margin-bottom: 4px; line-height: 1.3; }
+  .rev-value { font-family: 'DM Mono', monospace; font-size: 20px; font-weight: 500; color: var(--black); }
+  .rev-sub { font-size: 10px; color: var(--grey-500); margin-top: 3px; }
+  .rev-card.positive .rev-value { color: var(--green); }
+  .rev-card.negative .rev-value { color: var(--red); }
+
+  .section-eyebrow {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--grey-500);
+    margin-bottom: 10px;
+  }
+
+  .divider-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--grey-500);
+    margin: 1.5rem 0 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .divider-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .footer {
+    text-align: center;
+    font-size: 11px;
+    color: var(--grey-500);
+    padding: 2rem 0 1rem;
+    border-top: 1px solid var(--border);
+    margin-top: 2rem;
+  }
+
+  @media(max-width:700px){
+    .wf-row{ grid-template-columns: 160px 1fr 80px; }
+    .param-row{ grid-template-columns: 1fr 100px 70px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="header-left">
+      <span class="bain-mark">BAIN &amp; COMPANY</span>
+      <div class="header-sep"></div>
+      <span class="header-title">True NSR Impact Calculator</span>
+    </div>
+    <span class="header-badge">JSW Steel · FY27</span>
+  </div>
+</header>
+
+<div class="page-wrap">
+
+  <!-- COVER NOTE -->
+  <div class="cover">
+    <div class="cover-eyebrow">Methodology Note</div>
+    <h1>True NSR Impact Calculator</h1>
+    <div class="cover-sub">JSW Steel × Bain &amp; Company · CY 2027 vs CY 2026 · Program Benefit Measurement</div>
+
+    <div class="cover-body">
+      <div class="cover-section">
+        <h3>Purpose</h3>
+        <p>This tool measures the True NSR improvement attributable to the Bain engagement — isolating genuine pricing and commercial excellence gains from movements driven by external market forces, input cost changes, and product mix shifts.</p>
+        <p>It compares CY 2027 (full-scale rollout period) against CY 2026 (same-period last year), adjusting for five factors that would have moved NSR regardless of the program.</p>
+        <div class="cover-formula">
+          <span class="f-strong">Attributable True NSR delta</span> =<br>
+          &nbsp;&nbsp;Raw delta (CY NSR − LY NSR)<br>
+          &nbsp;&nbsp;<span class="f-add">+ Sales plan dilution avoided</span><br>
+          &nbsp;&nbsp;<span class="f-sub">− GWT mix uplift</span><br>
+          &nbsp;&nbsp;<span class="f-sub">− Cost index pass-through</span><br>
+          &nbsp;&nbsp;<span class="f-sub">− Freight rate movement</span><br>
+          &nbsp;&nbsp;<span class="f-add">+ Import parity headwind absorbed</span>
+        </div>
+      </div>
+      <div class="cover-section">
+        <h3>How to read each adjustment</h3>
+        <div class="adj-legend">
+          <div class="adj-row"><div class="adj-dot dot-green"></div><strong>Added back</strong> — factors where the market expected NSR to fall but didn't: sales plan dilution the program avoided, import parity headwinds held against.</div>
+          <div class="adj-row"><div class="adj-dot dot-orange"></div><strong>Stripped out</strong> — factors where customers paid more regardless of pricing skill: GWT mix enrichment, input cost recovery, freight rate pass-through.</div>
+          <div class="adj-row"><div class="adj-dot dot-blue"></div><strong>Sales plan dilution</strong> is agreed at plan-setting (Jun '26) and locked for the program duration. The toggle shows the JSW sales team view (zero dilution) vs the Bain conservative view — the gap is the discussion to be closed at program start.</div>
+        </div>
+        <div class="logic-note" style="margin-top:14px">
+          <strong>Note on True NSR:</strong> True NSR is net of all deductions — invoice discounts, out-of-invoice discounts, freight recovered, deadweight, IFC, and inventory holding costs. It is the single source of truth for realized value per tonne.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUMMARY CARDS -->
+  <div class="section-eyebrow">Live summary</div>
+  <div class="summary-grid" id="summary-cards"></div>
+
+  <!-- BASE INPUTS -->
+  <div class="divider-label">Base volumes &amp; True NSR</div>
+  <div class="tool-card">
+    <div class="card-header">
+      <div class="card-title-group">
+        <span class="card-title">CY 2026 vs CY 2027 — Volumes &amp; True NSR / tonne</span>
+      </div>
+    </div>
+    <div class="param-row">
+      <div class="p-label">CY 2026 volume — LY baseline<span>Last year actual sales volume (MT)</span></div>
+      <input type="range" min="15" max="35" step="0.5" value="26" id="vol_ly" oninput="calc()">
+      <div class="p-value" id="vol_ly_v">26.0 MT</div>
+    </div>
+    <div class="param-row">
+      <div class="p-label">CY 2027 volume — current year<span>Current year realized sales volume (MT)</span></div>
+      <input type="range" min="15" max="35" step="0.5" value="28.6" id="vol_cy" oninput="calc()">
+      <div class="p-value" id="vol_cy_v">28.6 MT</div>
+    </div>
+    <div class="param-row">
+      <div class="p-label">CY 2026 True NSR / tonne — LY<span>Last year realized True NSR (₹/t), net of all deductions incl. freight, IFC, discounts</span></div>
+      <input type="range" min="40000" max="80000" step="500" value="58000" id="nsr_ly" oninput="calc()">
+      <div class="p-value" id="nsr_ly_v">₹58,000</div>
+    </div>
+    <div class="param-row">
+      <div class="p-label">CY 2027 True NSR / tonne — current year<span>Current year realized True NSR (₹/t), net of all deductions incl. freight, IFC, discounts</span></div>
+      <input type="range" min="40000" max="80000" step="500" value="60500" id="nsr_cy" oninput="calc()">
+      <div class="p-value" id="nsr_cy_v">₹60,500</div>
+    </div>
+  </div>
+
+  <!-- ADJ 1: SALES PLAN -->
+  <div class="divider-label">Adjustments</div>
+  <div class="tool-card plan-card">
+    <div class="card-header">
+      <div class="card-title-group">
+        <span class="card-eyebrow">Adjustment 1</span>
+        <span class="card-title">Sales plan dilution avoided</span>
+        <span class="badge badge-add">Add benefit</span>
+        <span class="badge badge-plan">&#128274; Set at plan — Jun '26</span>
+      </div>
+      <div class="toggle-wrap">
+        <div class="toggle-track" id="dilution-toggle" onclick="toggleDilution()" role="switch" aria-checked="false">
+          <div class="toggle-thumb"></div>
+        </div>
+        <div class="toggle-label" id="toggle-label">Zero dilution <span style="color:var(--grey-500);font-size:11px">(JSW sales view)</span></div>
+      </div>
+    </div>
+    <div class="param-row" id="dilution-row">
+      <div class="p-label">Dilution plan assumed you'd need to push volume<span>The plan said True NSR/t would fall by this amount to achieve higher MT target. Since you held NSR, you get credit for this — it is added to your attributable delta.</span></div>
+      <input type="range" min="0" max="1500" step="50" value="200" id="adj_sales" oninput="calc()">
+      <div class="p-value" id="adj_sales_v">₹200/t</div>
+    </div>
+    <div class="scenario-grid">
+      <div class="sc-card" id="sc-bain">
+        <div class="sc-title">With dilution avoided</div>
+        <div class="sc-value" id="sc-bain-val">—</div>
+        <div class="sc-sub">plan assumed NSR would fall — it didn't</div>
+      </div>
+      <div class="sc-card" id="sc-jsw">
+        <div class="sc-title">Zero dilution — JSW sales view</div>
+        <div class="sc-value" id="sc-jsw-val">—</div>
+        <div class="sc-sub">plan assumed no dilution needed</div>
+      </div>
+    </div>
+    <div class="logic-note">The gap between these two scenarios is the discussion to be closed at the program start. Lock this number at plan-setting (Jun '26) — do not revise at year-end.</div>
+  </div>
+
+  <!-- ADJ 2: GWT -->
+  <div class="tool-card sub-card">
+    <div class="card-header">
+      <div class="card-title-group">
+        <span class="card-eyebrow">Adjustment 2</span>
+        <span class="card-title">GWT (Grade, Width, Thickness) mix</span>
+        <span class="badge badge-sub">Subtract if customer accepted it</span>
+        <span class="badge badge-actual">From actuals</span>
+      </div>
+    </div>
+    <div class="param-row">
+      <div class="p-label">GWT mix-driven True NSR uplift<span>Positive = customers accepting GWT charges drove True NSR up — not pricing skill.</span></div>
+      <input type="range" min="-3000" max="3000" step="100" value="500" id="adj_gwt" oninput="calc()">
+      <div class="p-value" id="adj_gwt_v">+ ₹500/t</div>
+    </div>
+    <div class="logic-note">Customers paid for heavier, wider, premium grade — not pricing improvement. Strip it out.</div>
+  </div>
+
+  <!-- ADJ 3: COST INDEX -->
+  <div class="tool-card sub-card">
+    <div class="card-header">
+      <div class="card-title-group">
+        <span class="card-eyebrow">Adjustment 3</span>
+        <span class="card-title">JSW cost index pass-through</span>
+        <span class="badge badge-sub">Subtract if customer accepted it</span>
+        <span class="badge badge-actual">From actuals</span>
+      </div>
+    </div>
+    <div class="param-row">
+      <div class="p-label">Input cost movement passed through to True NSR<span>Positive = costs rose and True NSR rose accordingly. Negative = costs fell. Cost recovery either way is not pricing skill.</span></div>
+      <input type="range" min="-3000" max="3000" step="100" value="800" id="adj_cost" oninput="calc()">
+      <div class="p-value" id="adj_cost_v">+ ₹800/t</div>
+    </div>
+    <div class="logic-note">Input cost recovery passed to customer. Subtract to isolate true pricing improvement.</div>
+  </div>
+
+  <!-- ADJ 4: FREIGHT -->
+  <div class="tool-card freight-card">
+    <div class="card-header">
+      <div class="card-title-group">
+        <span class="card-eyebrow">Adjustment 4</span>
+        <span class="card-title">Outbound freight rate movement</span>
+        <span class="badge badge-sub">Subtract if customer accepted it</span>
+        <span class="badge badge-actual">Rate-based</span>
+      </div>
+    </div>
+    <div class="param-row">
+      <div class="p-label">LY outbound freight rate<span>CY 2026 actual weighted rate (₹ per tonne-km)</span></div>
+      <input type="range" min="0.5" max="5" step="0.05" value="2.1" id="freight_ly" oninput="calc()">
+      <div class="p-value" id="freight_ly_v">₹2.10/t-km</div>
+    </div>
+    <div class="param-row">
+      <div class="p-label">CY outbound freight rate<span>CY 2027 actual weighted rate (₹ per tonne-km)</span></div>
+      <input type="range" min="0.5" max="5" step="0.05" value="2.4" id="freight_cy" oninput="calc()">
+      <div class="p-value" id="freight_cy_v">₹2.40/t-km</div>
+    </div>
+    <div class="param-row">
+      <div class="p-label">Average outbound distance<span>Weighted avg plant-to-customer distance (km)</span></div>
+      <input type="range" min="100" max="1500" step="25" value="600" id="freight_dist" oninput="calc()">
+      <div class="p-value" id="freight_dist_v">600 km</div>
+    </div>
+    <div class="freight-derived" id="freight-derived"></div>
+    <div class="logic-note">True NSR already nets out freight recovered from the customer. This adjustment strips the market-driven freight cost movement. The residual — what you recovered above or below the rate movement — stays in your attributable delta as genuine pricing.</div>
+  </div>
+
+  <!-- ADJ 5: IMPORT PARITY -->
+  <div class="tool-card add-card">
+    <div class="card-header">
+      <div class="card-title-group">
+        <span class="card-eyebrow">Adjustment 5</span>
+        <span class="card-title">Import parity headwind absorbed</span>
+        <span class="badge badge-add">Add benefit</span>
+        <span class="badge badge-actual">From actuals</span>
+      </div>
+    </div>
+    <div class="param-row">
+      <div class="p-label">Decline in import parity price (headwind held against)<span>Positive = import prices fell (market expected your True NSR to fall too). You held price — genuine pricing power, add it back. Negative = import tailwind already embedded in NSR.</span></div>
+      <input type="range" min="-3000" max="3000" step="100" value="400" id="adj_imp" oninput="calc()">
+      <div class="p-value" id="adj_imp_v">₹400/t headwind</div>
+    </div>
+    <div class="logic-note">Import parity fell — the market expected your True NSR to fall too. It didn't. That's genuine pricing power; add it back as an earned benefit.</div>
+  </div>
+
+  <!-- WATERFALL -->
+  <div class="divider-label">True NSR Waterfall</div>
+  <div class="waterfall-section">
+    <div class="section-eyebrow" style="margin-bottom:14px">Per tonne bridge — CY 2026 True NSR → Attributable delta (₹/t)</div>
+    <div id="waterfall"></div>
+    <div style="display:flex;gap:16px;margin-top:14px;flex-wrap:wrap">
+      <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--grey-500)"><div style="width:12px;height:12px;border-radius:2px;background:var(--green);opacity:0.85"></div>Adds to attributable delta</div>
+      <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--grey-500)"><div style="width:12px;height:12px;border-radius:2px;background:var(--orange);opacity:0.6"></div>Subtracts from attributable delta</div>
+      <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--grey-500)"><div style="width:12px;height:12px;border-radius:2px;background:#888"></div>Baseline</div>
+    </div>
+  </div>
+
+  <!-- REVENUE -->
+  <div class="divider-label">Total revenue impact at CY volumes</div>
+  <div class="rev-grid" id="revenue-table"></div>
+
+  <div class="footer">
+    Prepared by Bain &amp; Company · JSW Steel True NSR Maximization Program · Confidential — for client use only<br>
+    Benefit measurement methodology to be finalized in first 4–6 weeks of program. All inputs illustrative until actuals are available.
+  </div>
+
+</div>
+
+<script>
+let zeroDilution = false;
+
+function toggleDilution() {
+  zeroDilution = !zeroDilution;
+  const track = document.getElementById('dilution-toggle');
+  const slider = document.getElementById('adj_sales');
+  const row = document.getElementById('dilution-row');
+  const lbl = document.getElementById('toggle-label');
+  track.classList.toggle('on', zeroDilution);
+  track.setAttribute('aria-checked', zeroDilution);
+  slider.disabled = zeroDilution;
+  row.style.opacity = zeroDilution ? '0.35' : '1';
+  lbl.innerHTML = zeroDilution
+    ? 'Zero dilution <span style="color:var(--grey-500);font-size:11px">(JSW sales view — active)</span>'
+    : 'Zero dilution <span style="color:var(--grey-500);font-size:11px">(JSW sales view)</span>';
+  calc();
+}
+
+function fmtINR(n) { return '₹' + Math.abs(Math.round(n)).toLocaleString('en-IN'); }
+function fmtDelta(n) { return (n >= 0 ? '+ ' : '− ') + '₹' + Math.abs(Math.round(n)).toLocaleString('en-IN'); }
+function fmtCr(n) { const v = Math.round(n / 10000000); return (v >= 0 ? '+ ' : '− ') + '₹' + Math.abs(v).toLocaleString('en-IN') + ' Cr'; }
+function fmtCrAbs(n) { return '₹' + Math.abs(Math.round(n / 10000000)).toLocaleString('en-IN') + ' Cr'; }
+
+function calc() {
+  const vol_ly = parseFloat(document.getElementById('vol_ly').value);
+  const vol_cy = parseFloat(document.getElementById('vol_cy').value);
+  const nsr_ly = parseFloat(document.getElementById('nsr_ly').value);
+  const nsr_cy = parseFloat(document.getElementById('nsr_cy').value);
+  const adj_sales_raw = parseFloat(document.getElementById('adj_sales').value);
+  const adj_sales = zeroDilution ? 0 : adj_sales_raw;
+  const adj_gwt = parseFloat(document.getElementById('adj_gwt').value);
+  const adj_cost = parseFloat(document.getElementById('adj_cost').value);
+  const adj_imp = parseFloat(document.getElementById('adj_imp').value);
+  const freight_ly = parseFloat(document.getElementById('freight_ly').value);
+  const freight_cy = parseFloat(document.getElementById('freight_cy').value);
+  const freight_dist = parseFloat(document.getElementById('freight_dist').value);
+
+  const freight_delta_pt = (freight_cy - freight_ly) * freight_dist;
+  const freight_total_cr = freight_delta_pt * vol_cy * 1e6 / 1e7;
+
+  // Update display values
+  document.getElementById('vol_ly_v').textContent = vol_ly.toFixed(1) + ' MT';
+  document.getElementById('vol_cy_v').textContent = vol_cy.toFixed(1) + ' MT';
+  document.getElementById('nsr_ly_v').textContent = fmtINR(nsr_ly);
+  document.getElementById('nsr_cy_v').textContent = fmtINR(nsr_cy);
+  document.getElementById('adj_sales_v').textContent = '₹' + Math.abs(Math.round(adj_sales_raw)) + '/t';
+  document.getElementById('adj_gwt_v').textContent = (adj_gwt >= 0 ? '+ ' : '− ') + '₹' + Math.abs(Math.round(adj_gwt)) + '/t';
+  document.getElementById('adj_cost_v').textContent = (adj_cost >= 0 ? '+ ' : '− ') + '₹' + Math.abs(Math.round(adj_cost)) + '/t';
+  document.getElementById('adj_imp_v').textContent = adj_imp >= 0 ? '₹' + Math.abs(Math.round(adj_imp)) + '/t headwind' : '₹' + Math.abs(Math.round(adj_imp)) + '/t tailwind';
+  document.getElementById('freight_ly_v').textContent = '₹' + freight_ly.toFixed(2) + '/t-km';
+  document.getElementById('freight_cy_v').textContent = '₹' + freight_cy.toFixed(2) + '/t-km';
+  document.getElementById('freight_dist_v').textContent = freight_dist.toLocaleString('en-IN') + ' km';
+
+  const fcolor = freight_delta_pt >= 0 ? 'var(--orange)' : 'var(--green)';
+  document.getElementById('freight-derived').innerHTML = `
+    <div class="fd-item">Rate delta<div class="fd-val" style="color:${fcolor}">${freight_delta_pt >= 0 ? '+ ' : '− '}₹${Math.abs(freight_delta_pt).toFixed(2)}/t-km</div></div>
+    <div class="fd-item">Freight cost delta / tonne<div class="fd-val" style="color:${fcolor}">${fmtDelta(-freight_delta_pt)}</div></div>
+    <div class="fd-item">Total adjustment at CY vol<div class="fd-val" style="color:${fcolor}">${freight_total_cr >= 0 ? '− ' : '+ '}₹${Math.abs(freight_total_cr.toFixed(0))} Cr</div></div>`;
+
+  const raw = nsr_cy - nsr_ly;
+  const attr_with = raw + adj_sales_raw - adj_gwt - adj_cost - freight_delta_pt + adj_imp;
+  const attr_zero = raw - adj_gwt - adj_cost - freight_delta_pt + adj_imp;
+  const attributable = zeroDilution ? attr_zero : attr_with;
+
+  // Scenario cards
+  document.getElementById('sc-bain-val').textContent = fmtDelta(attr_with) + '/t';
+  document.getElementById('sc-bain-val').style.color = attr_with >= 0 ? 'var(--green)' : 'var(--red)';
+  document.getElementById('sc-jsw-val').textContent = fmtDelta(attr_zero) + '/t';
+  document.getElementById('sc-jsw-val').style.color = attr_zero >= 0 ? 'var(--green)' : 'var(--red)';
+  document.getElementById('sc-bain').classList.toggle('active-scenario', !zeroDilution);
+  document.getElementById('sc-jsw').classList.toggle('active-scenario', zeroDilution);
+
+  // Summary cards — now includes True NSR/t values
+  const cards = [
+    { label: 'LY True NSR / tonne', value: fmtINR(nsr_ly), cls: '', sub: 'CY 2026 realized' },
+    { label: 'CY True NSR / tonne', value: fmtINR(nsr_cy), cls: '', sub: 'CY 2027 realized' },
+    { label: 'Raw True NSR delta', value: fmtDelta(raw) + '/t', cls: raw >= 0 ? 'positive' : 'negative', sub: 'before adjustments' },
+    { label: 'Attributable delta', value: fmtDelta(attributable) + '/t', cls: attributable >= 0 ? 'positive' : 'negative', sub: zeroDilution ? 'JSW view' : 'with dilution avoided' },
+    { label: 'Attributable uplift', value: fmtCr(vol_cy * 1e6 * attributable), cls: (vol_cy * attributable) >= 0 ? 'positive' : 'negative', sub: 'at CY volumes (₹ Cr)' }
+  ];
+  document.getElementById('summary-cards').innerHTML = cards.map(c => `
+    <div class="s-card ${c.cls}">
+      <div class="s-card-label">${c.label}</div>
+      <div class="s-card-value">${c.value}</div>
+      ${c.sub ? `<div class="s-card-sub">${c.sub}</div>` : ''}
+    </div>`).join('');
+
+  // Waterfall
+  const fdir = freight_delta_pt >= 0 ? 'rose' : 'fell';
+  const wfItems = [
+    { label: 'CY 2026 True NSR — LY', sub: 'starting point', delta: nsr_ly, type: 'base' },
+    { label: 'Raw CY 2027 delta', sub: 'observed True NSR movement (CY minus LY)', delta: raw, type: 'raw' },
+    { label: 'Add: Sales plan dilution avoided', sub: zeroDilution ? 'zero — no dilution assumed in plan' : 'plan assumed True NSR would fall to push volume', delta: adj_sales, type: 'add', zero: zeroDilution },
+    { label: 'Less: GWT mix uplift', sub: 'customers paid for richer product — not pricing skill', delta: -adj_gwt, type: 'sub' },
+    { label: 'Less: Cost index pass-through', sub: 'input cost recovery — not pricing skill', delta: -adj_cost, type: 'sub' },
+    { label: 'Less/Add: Freight rate movement', sub: `rate ${fdir} ₹${Math.abs((freight_cy - freight_ly).toFixed(2))}/t-km × ${freight_dist}km`, delta: -freight_delta_pt, type: freight_delta_pt >= 0 ? 'sub' : 'add' },
+    { label: 'Add: Import parity headwind', sub: 'held True NSR despite lower import parity', delta: adj_imp, type: 'add' },
+    { label: 'Attributable True NSR delta', sub: zeroDilution ? 'JSW view — zero dilution assumed' : 'with plan dilution avoided as pricing benefit', delta: attributable, type: 'result' }
+  ];
+
+  let cum = nsr_ly;
+  const allPos = [nsr_ly];
+  let run = nsr_ly;
+  wfItems.slice(1).forEach(it => { run += it.delta; allPos.push(run); });
+  const minV = Math.min(...allPos) - 2000;
+  const maxV = Math.max(...allPos) + 2000;
+  const range = maxV - minV;
+
+  let html = '';
+  wfItems.forEach(it => {
+    let left, width, barColor;
+    if (it.type === 'base') {
+      left = 0; width = (it.delta - minV) / range * 100; barColor = '#888';
+    } else if (it.type === 'result') {
+      const s = nsr_ly - minV, e = nsr_ly + it.delta - minV;
+      left = Math.min(s, e) / range * 100; width = Math.abs(it.delta) / range * 100;
+      barColor = it.delta >= 0 ? 'var(--green)' : 'var(--red)';
+    } else {
+      const s = cum - minV, e = cum + it.delta - minV;
+      left = Math.min(s, e) / range * 100; width = Math.abs(it.delta) / range * 100;
+      barColor = it.type === 'add' ? (it.delta >= 0 ? 'var(--green)' : 'var(--orange)') : (it.delta >= 0 ? '#bbb' : 'var(--orange)');
+      cum += it.delta;
+    }
+    width = Math.max(width, 0.5);
+    const isZero = it.zero && Math.abs(it.delta) < 1;
+    const anchorPct = ((nsr_ly - minV) / range * 100).toFixed(1);
+    const valColor = it.type === 'base' ? 'var(--grey-500)' : it.type === 'result' ? (attributable >= 0 ? 'var(--green)' : 'var(--red)') : it.type === 'add' ? (it.delta >= 0 ? 'var(--green)' : 'var(--orange)') : (it.delta >= 0 ? 'var(--grey-500)' : 'var(--orange)');
+    const valText = it.type === 'base' ? fmtINR(it.delta) : it.zero ? '₹0/t' : fmtDelta(it.delta);
+    const op = it.type === 'sub' ? 0.65 : 1;
+
+    html += (it.type === 'result' ? '<div class="wf-divider"></div>' : '') + `
+      <div class="wf-row">
+        <div class="wf-label ${it.type === 'base' || it.type === 'result' ? 'bold' : ''}">
+          ${it.label}<span class="wf-sub-label">${it.sub}</span>
+        </div>
+        <div class="wf-bar-area">
+          ${isZero
+            ? `<div style="position:absolute;left:${anchorPct}%;width:2px;height:100%;background:var(--grey-300);border-radius:1px"></div>`
+            : `<div class="wf-bar" style="left:${left.toFixed(1)}%;width:${width.toFixed(1)}%;background:${barColor};opacity:${op}"></div>`}
+        </div>
+        <div class="wf-val" style="color:${it.zero ? 'var(--grey-500)' : valColor}">${valText}</div>
+      </div>`;
+  });
+  document.getElementById('waterfall').innerHTML = html;
+
+  const rev_ly = vol_ly * 1e6 * nsr_ly;
+  const rev_adj = vol_cy * 1e6 * (nsr_ly - adj_sales + adj_gwt + adj_cost + freight_delta_pt - adj_imp);
+  const attr_rev = vol_cy * 1e6 * attributable;
+  document.getElementById('revenue-table').innerHTML = `
+    <div class="rev-card">
+      <div class="rev-label">CY 2026 True NSR revenue — LY</div>
+      <div class="rev-value">${fmtCrAbs(rev_ly)}</div>
+      <div class="rev-sub">${vol_ly.toFixed(1)} MT × ₹${nsr_ly.toLocaleString('en-IN')}/t</div>
+    </div>
+    <div class="rev-card">
+      <div class="rev-label">Adjusted baseline at CY volumes</div>
+      <div class="rev-value">${fmtCrAbs(rev_adj)}</div>
+      <div class="rev-sub">What True NSR "should" have been without the program</div>
+    </div>
+    <div class="rev-card ${attr_rev >= 0 ? 'positive' : 'negative'}">
+      <div class="rev-label">Attributable True NSR uplift</div>
+      <div class="rev-value">${fmtCr(attr_rev)}</div>
+      <div class="rev-sub">${zeroDilution ? 'JSW view' : 'With dilution avoided'} · CY 2027 volumes</div>
+    </div>`;
+}
+
+calc();
+</script>
+</body>
+</html>
